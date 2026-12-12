@@ -1,0 +1,149 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>X-SEVEN LINK BYPASS</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:25px 17px;
+ min-height:100vh;
+ background:radial-gradient(circle at top,#17265a,#070914 65%);
+ color:white;font-family:Arial,sans-serif;
+}
+.container{max-width:450px;margin:auto}
+header{text-align:center;margin:35px 0}
+.logo{
+ font-size:36px;font-weight:900;
+ letter-spacing:6px;
+ color:#38cfff;
+ text-shadow:0 0 25px #168cff;
+}
+.sub{font-size:10px;letter-spacing:4px;color:#879acb}
+.panel{
+ background:#111a30cc;
+ border:1px solid #344c7c;
+ border-radius:20px;padding:20px;
+ margin-bottom:18px;
+}
+h3{font-size:12px;letter-spacing:2px;color:#45caff}
+.tabs{display:flex;gap:10px}
+button{
+ cursor:pointer;border:0;border-radius:11px;
+ padding:14px;color:white;font-weight:bold;
+ background:#20335c;
+}
+.tab{flex:1}
+.active{background:linear-gradient(100deg,#087bdf,#753be0)}
+input{
+ width:100%;padding:16px;margin-top:18px;
+ background:#080e1d;color:white;
+ border:1px solid #3a5385;border-radius:12px;
+ outline:none;
+}
+.analyze{
+ width:100%;margin-top:15px;
+ background:linear-gradient(100deg,#087bdf,#773de2);
+ letter-spacing:2px;
+}
+#result{
+ display:none;margin-top:18px;padding:15px;
+ background:#080e1d;border-radius:12px;
+ overflow-wrap:anywhere;
+}
+.small{font-size:12px;color:#aab9dc;line-height:1.7}
+footer{text-align:center;color:#65769b;font-size:10px}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+ <div class="logo">X-SEVEN</div>
+ <div class="sub">ADVANCED LINK ANALYZER</div>
+</header>
+
+<div class="panel">
+ <h3>SELECT ENGINE</h3>
+ <div class="tabs">
+  <button class="tab active" onclick="mode='SFL';select(this)">SFL LINK</button>
+  <button class="tab" onclick="mode='MOVE';select(this)">MOVE LINK</button>
+ </div>
+
+ <input id="url" type="url" placeholder="Paste your link here...">
+ <button class="analyze" onclick="analyze()">ANALYZE LINK</button>
+
+ <div id="result">
+  <h3>ANALYSIS RESULT</h3>
+  <div class="small" id="output"></div>
+  <button onclick="copyResult()">COPY URL</button>
+ </div>
+</div>
+
+<div class="panel">
+ <h3>SYSTEM STATUS</h3>
+ <div class="small">● ENGINE READY</div>
+ <div class="small">● X-SEVEN VERSION 1.0</div>
+ <div class="small">● LINK ANALYZER ONLINE</div>
+</div>
+<footer>POWERED BY HAMXZZ</footer>
+</div>
+
+<script>
+let mode="SFL";
+let destination="";
+
+function select(el){
+ document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+ el.classList.add("active");
+}
+
+async function analyze(){
+ const url=document.getElementById("url").value.trim();
+ const result=document.getElementById("result");
+ const output=document.getElementById("output");
+
+ if(!url){alert("Masukkan link terlebih dahulu!");return;}
+
+ try{
+  const parsed=new URL(url);
+  if(!["http:","https:"].includes(parsed.protocol))throw Error();
+ }catch{
+  alert("Format link tidak valid!");
+  return;
+ }
+
+ result.style.display="block";
+ output.textContent="Memeriksa link "+mode+"...";
+
+ try{
+  const response=await fetch("/api/analyze",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({url})
+  });
+  const data=await response.json();
+
+  if(!response.ok)throw Error(data.message);
+
+  destination=data.redirect||"";
+  output.textContent=
+   "Mode: "+mode+"\n"+
+   "HTTP Status: "+data.status+"\n"+
+   "Hasil: "+data.message+"\n"+
+   "URL Tujuan: "+(destination||"Tidak ditemukan redirect langsung");
+ }catch(error){
+  output.textContent="Backend belum terhubung atau pemeriksaan gagal: "+error.message;
+ }
+}
+
+function copyResult(){
+ if(!destination){alert("URL tujuan belum ditemukan!");return;}
+ navigator.clipboard.writeText(destination)
+ .then(()=>alert("URL berhasil disalin!"));
+}
+</script>
+</body>
+  </html>
+  
